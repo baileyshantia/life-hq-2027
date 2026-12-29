@@ -1,0 +1,224 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+const initialHabits = [
+  "Drink 8 glasses of water",
+  "Bible study & prayer",
+  "Read 10 minutes",
+  "Move my body",
+  "Self-care",
+];
+
+export default function DashboardContent() {
+  const router = useRouter();
+  const [tasks, setTasks] = useState<string[]>([]);
+  const [newTask, setNewTask] = useState("");
+  const [habits, setHabits] = useState<boolean[]>([
+    false, false, false, false, false,
+  ]);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedTasks = localStorage.getItem("lifehq-tasks");
+      const savedHabits = localStorage.getItem("lifehq-habits");
+
+      if (savedTasks) setTasks(JSON.parse(savedTasks));
+      if (savedHabits) setHabits(JSON.parse(savedHabits));
+    } catch {
+      localStorage.removeItem("lifehq-tasks");
+      localStorage.removeItem("lifehq-habits");
+    }
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (loaded) {
+      localStorage.setItem("lifehq-tasks", JSON.stringify(tasks));
+      localStorage.setItem("lifehq-habits", JSON.stringify(habits));
+    }
+  }, [tasks, habits, loaded]);
+
+  function addTask(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!newTask.trim()) return;
+    setTasks([...tasks, newTask.trim()]);
+    setNewTask("");
+  }
+
+  async function signOut() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.replace("/");
+    router.refresh();
+  }
+
+  const completed = habits.filter(Boolean).length;
+
+  return (
+    <main className="min-h-screen bg-[#fff3f6] text-[#805c6c]">
+      <header className="border-b border-[#f1dce4] bg-white/90 px-5 py-5">
+        <div className="mx-auto flex max-w-6xl items-center justify-between">
+          <div>
+            <p className="text-xs tracking-[0.3em] text-[#bd8197]">
+              THE YEAR OF BECOMING
+            </p>
+            <h1 className="font-serif text-3xl text-[#9d627b]">
+              LIFE HQ 🎀
+            </h1>
+          </div>
+          <button
+            onClick={signOut}
+            className="rounded-full border border-[#efd5df] px-4 py-2 text-sm"
+          >
+            Sign Out
+          </button>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-6xl px-5 py-8">
+        <section className="rounded-3xl bg-gradient-to-r from-[#f8dce6] to-[#fffafd] p-8 shadow-sm">
+          <p className="text-sm tracking-widest text-[#b77994]">
+            YOUR NEXT CHAPTER STARTS HERE
+          </p>
+          <h2 className="mt-3 font-serif text-4xl text-[#9d627b]">
+            Welcome to your soft life. ♡
+          </h2>
+          <p className="mt-3 max-w-xl text-sm leading-6">
+            Pretty plans. Big dreams. Soft life. Strong goals.
+            One day at a time, one goal at a time.
+          </p>
+          <div className="mt-5 text-2xl">🎀 ✨ 🕊️</div>
+        </section>
+
+        <section className="mt-8 grid gap-4 sm:grid-cols-3">
+          {[
+            ["🏡", "House Fund", "My future home starts here."],
+            ["💕", "Personal Growth", "Becoming my best self."],
+            ["✈️", "Travel Dreams", "Making memories along the way."],
+          ].map(([emoji, title, description]) => (
+            <div key={title} className="rounded-2xl border border-[#f1dce4] bg-white p-5 shadow-sm">
+              <p className="text-3xl">{emoji}</p>
+              <h3 className="mt-3 font-serif text-xl text-[#9d627b]">{title}</h3>
+              <p className="mt-1 text-sm">{description}</p>
+            </div>
+          ))}
+        </section>
+
+        <section className="mt-8 grid gap-6 md:grid-cols-2">
+          <div className="rounded-3xl border border-[#f1dce4] bg-white p-6 shadow-sm">
+            <h3 className="font-serif text-2xl text-[#9d627b]">
+              Today's To-Do List ♡
+            </h3>
+            <form onSubmit={addTask} className="mt-5 flex gap-2">
+              <input
+                value={newTask}
+                onChange={(e) => setNewTask(e.target.value)}
+                placeholder="Add something to your day..."
+                className="min-w-0 flex-1 rounded-xl border border-[#efd5df] bg-[#fffafb] p-3 text-sm outline-none"
+              />
+              <button className="rounded-xl bg-[#d99bb2] px-4 text-white">
+                Add
+              </button>
+            </form>
+            <div className="mt-4 space-y-3">
+              {tasks.length === 0 && (
+                <p className="text-sm text-[#b49aa5]">
+                  Your list is waiting for your first task. 🎀
+                </p>
+              )}
+              {tasks.map((task, index) => (
+                <div key={`${task}-${index}`} className="flex items-center justify-between rounded-xl bg-[#fff5f8] p-3 text-sm">
+                  <span>{task}</span>
+                  <button
+                    onClick={() => setTasks(tasks.filter((_, i) => i !== index))}
+                    className="text-[#bd8197]"
+                    aria-label="Delete task"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-[#f1dce4] bg-white p-6 shadow-sm">
+            <h3 className="font-serif text-2xl text-[#9d627b]">
+              My Daily Habits ✨
+            </h3>
+            <p className="mt-2 text-sm">
+              {completed} of {initialHabits.length} habits completed
+            </p>
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#f8e7ed]">
+              <div
+                className="h-full rounded-full bg-[#d99bb2] transition-all"
+                style={{ width: `${completed / initialHabits.length * 100}%` }}
+              />
+            </div>
+            <div className="mt-5 space-y-4">
+              {initialHabits.map((habit, index) => (
+                <label key={habit} className="flex items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={habits[index]}
+                    onChange={() =>
+                      setHabits(habits.map((value, i) =>
+                        i === index ? !value : value
+                      ))
+                    }
+                    className="h-5 w-5 accent-[#d99bb2]"
+                  />
+                  <span className={habits[index] ? "line-through opacity-50" : ""}>
+                    {habit}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-8">
+          <h3 className="mb-4 font-serif text-2xl text-[#9d627b]">
+            My Life, My Goals ♡
+          </h3>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            {[
+              ["📚", "Teaching HQ"],
+              ["💻", "Tutoring Business"],
+              ["👩‍👦", "Mommy Life"],
+              ["💍", "Wedding Plans"],
+              ["🧴", "Beauty & Self-Care"],
+              ["📝", "Journal & Reflection"],
+            ].map(([emoji, title]) => (
+              <div key={title} className="rounded-2xl border border-[#f1dce4] bg-white p-5 text-center shadow-sm">
+                <p className="text-3xl">{emoji}</p>
+                <p className="mt-2 text-sm font-medium text-[#9d627b]">
+                  {title}
+                </p>
+                <p className="mt-1 text-xs text-[#b49aa5]">Coming soon</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-8 rounded-3xl bg-[#f8e4eb] p-7 text-center">
+          <p className="text-sm tracking-widest text-[#b77994]">
+            YOUR DAILY AFFIRMATION
+          </p>
+          <h3 className="mt-3 font-serif text-2xl text-[#9d627b]">
+            I am becoming the woman I prayed to be.
+          </h3>
+          <p className="mt-3 text-sm">I deserve peace, progress, love, and abundance. ♡</p>
+        </section>
+
+        <footer className="py-8 text-center text-xs text-[#b49aa5]">
+          Made with love. LIFE HQ © 2027 🎀
+        </footer>
+      </div>
+    </main>
+  );
+}
