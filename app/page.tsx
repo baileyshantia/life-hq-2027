@@ -1,65 +1,152 @@
-import Image from "next/image";
+
+"use client";
+
+import { useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 export default function Home() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setLoading(true);
+    setMessage("");
+
+    try {
+      if (mode === "signup") {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin,
+          },
+        });
+        if (error) throw error;
+        setMessage("Check your email to confirm your account! 💌");
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (error) throw error;
+        setMessage("Welcome back to LIFE HQ! 🎀");
+      }
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Something went wrong."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function resetPassword() {
+    if (!email) {
+      setMessage("Enter your email address first.");
+      return;
+    }
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin,
+    });
+
+    setMessage(
+      error ? error.message : "Password reset instructions sent to your email! 💌"
+    );
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="min-h-screen flex items-center justify-center bg-[#fff3f6] px-5 py-12">
+      <section className="w-full max-w-md rounded-[2rem] border border-[#f3d5df] bg-white p-8 text-center shadow-xl">
+        <div className="mb-3 text-4xl">🎀</div>
+        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#bd8197]">
+          The Year of Becoming
+        </p>
+        <h1 className="mt-3 font-serif text-5xl text-[#9d627b]">
+          LIFE HQ
+        </h1>
+        <p className="mt-3 text-sm text-[#987b87]">
+          Pretty plans. Big dreams. Soft life. Strong goals.
+        </p>
+
+        <div className="my-8 flex rounded-full bg-[#fff1f5] p-1">
+          <button
+            onClick={() => setMode("login")}
+            className={`flex-1 rounded-full py-3 text-sm ${mode === "login" ? "bg-[#d99bb2] text-white" : "text-[#9d627b]"}`}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+            Sign In
+          </button>
+          <button
+            onClick={() => setMode("signup")}
+            className={`flex-1 rounded-full py-3 text-sm ${mode === "signup" ? "bg-[#d99bb2] text-white" : "text-[#9d627b]"}`}
+          >
+            Create Account
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4 text-left">
+          <label className="block text-sm text-[#805c6c]">
+            Email Address
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="mt-2 w-full rounded-xl border border-[#efd5df] bg-[#fffafb] p-4 outline-none focus:border-[#d99bb2]"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          </label>
+
+          <label className="block text-sm text-[#805c6c]">
+            Password
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="At least 6 characters"
+              className="mt-2 w-full rounded-xl border border-[#efd5df] bg-[#fffafb] p-4 outline-none focus:border-[#d99bb2]"
+            />
+          </label>
+
+          {mode === "login" && (
+            <button
+              type="button"
+              onClick={resetPassword}
+              className="text-sm text-[#b77994] underline"
+            >
+              Forgot password?
+            </button>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-full bg-[#d99bb2] py-4 font-semibold text-white shadow-md transition hover:bg-[#c7839e] disabled:opacity-60"
           >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            {loading
+              ? "Please wait..."
+              : mode === "login"
+                ? "Enter LIFE HQ"
+                : "Create My Account"}
+          </button>
+        </form>
+
+        {message && (
+          <p className="mt-5 rounded-xl bg-[#fff1f5] p-3 text-sm text-[#9d627b]">
+            {message}
+          </p>
+        )}
+
+        <p className="mt-8 text-xs text-[#b49aa5]">
+          Your next chapter starts here. ♡
+        </p>
+      </section>
+    </main>
   );
 }
