@@ -2,20 +2,17 @@
 "use client";
 
 import { useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
-export default function Home() {
+export default function Home(const router = useRouter();) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setLoading(true);
-    setMessage("");
-
+  async function handleSubmit(const supabase = createClient();
     try {
       if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
@@ -26,7 +23,7 @@ export default function Home() {
           },
         });
         if (error) throw error;
-        setMessage("Check your email to confirm your account! 💌");
+        setMessage(setMessage("Welcome back to LIFE HQ! 🎀");
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -44,7 +41,7 @@ export default function Home() {
     }
   }
 
-  async function resetPassword() {
+  async function resetPassword(const supabase = createClient();) {
     if (!email) {
       setMessage("Enter your email address first.");
       return;
