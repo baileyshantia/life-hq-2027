@@ -185,7 +185,7 @@ useEffect(() => {
 
   return () => clearTimeout(timeout);
 }, [budget, loaded, userId]);
-l
+
   function addTask(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!newTask.trim()) return;
