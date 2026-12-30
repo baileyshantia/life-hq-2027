@@ -417,7 +417,7 @@ useEffect(() => {
                    <h3 className="mb-4 font-serif text-2xl text-[#9d627b]">
             My Life, My Goals ♡
           </h3>
-          </h3>
+        
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
             {[
               ["📚", "Teaching HQ"],
