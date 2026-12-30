@@ -145,11 +145,8 @@ try {
           setSyncStatus("Sync issue: " + message);
           setLoaded(true);
         }
-      }
-      
-        
-      
-    
+           }
+    }
 
     loadData();
 
