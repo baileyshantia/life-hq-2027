@@ -20,33 +20,138 @@ export default function DashboardContent() {
   const [habits, setHabits] = useState<boolean[]>([
     false, false, false, false, false,
   ]);
+  const [userId, setUserId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [syncStatus, setSyncStatus] = useState("Connecting...");
 
   useEffect(() => {
-    try {
-      const savedTasks = localStorage.getItem("lifehq-tasks");
-      const savedHabits = localStorage.getItem("lifehq-habits");
+    let cancelled = false;
 
-      if (savedTasks) setTasks(JSON.parse(savedTasks));
-      if (savedHabits) setHabits(JSON.parse(savedHabits));
-    } catch {
-      localStorage.removeItem("lifehq-tasks");
-      localStorage.removeItem("lifehq-habits");
+    async function loadData() {
+      const supabase = createClient();
+
+      try {
+        const { data: userData, error: userError } =
+          await supabase.auth.getUser();
+
+        if (userError) throw userError;
+        if (!userData.user) {
+          router.replace("/");
+          return;
+        }
+
+        const id = userData.user.id;
+
+        const { data, error } = await supabase
+          .from("lifehq_data")
+          .select("tasks, habits")
+          .eq("user_id", id)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (cancelled) return;
+
+        setUserId(id);
+
+        if (data) {
+          setTasks(Array.isArray(data.tasks) ? data.tasks : []);
+          setHabits(
+            Array.isArray(data.habits) && data.habits.length === 5
+              ? data.habits
+              : [false, false, false, false, false]
+          );
+        } else {
+          let localTasks: string[] = [];
+          let localHabits = [false, false, false, false, false];
+
+          try {
+            const savedTasks = localStorage.getItem("lifehq-tasks");
+            const savedHabits = localStorage.getItem("lifehq-habits");
+
+            if (savedTasks) {
+              const parsed = JSON.parse(savedTasks);
+              if (Array.isArray(parsed)) localTasks = parsed;
+            }
+
+            if (savedHabits) {
+              const parsed = JSON.parse(savedHabits);
+              if (Array.isArray(parsed) && parsed.length === 5) {
+                localHabits = parsed;
+              }
+            }
+          } catch {
+            // Start with empty data if browser storage is unreadable.
+          }
+
+          setTasks(localTasks);
+          setHabits(localHabits);
+
+          const { error: saveError } = await supabase
+            .from("lifehq_data")
+            .upsert({
+              user_id: id,
+              tasks: localTasks,
+              habits: localHabits,
+              updated_at: new Date().toISOString(),
+            });
+
+          if (saveError) throw saveError;
+        }
+
+        if (!cancelled) {
+          setSyncStatus("Synced 🎀");
+          setLoaded(true);
+        }
+      } catch (error) {
+        console.error("LIFE HQ loading error:", error);
+        if (!cancelled) {
+          setSyncStatus("Sync issue — please refresh");
+          setLoaded(true);
+        }
+      }
     }
-    setLoaded(true);
-  }, []);
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   useEffect(() => {
-    if (loaded) {
-      localStorage.setItem("lifehq-tasks", JSON.stringify(tasks));
-      localStorage.setItem("lifehq-habits", JSON.stringify(habits));
-    }
-  }, [tasks, habits, loaded]);
+    if (!loaded || !userId) return;
+
+    const timeout = setTimeout(async () => {
+      setSyncStatus("Saving...");
+
+      const supabase = createClient();
+
+      const { error } = await supabase
+        .from("lifehq_data")
+        .upsert({
+          user_id: userId,
+          tasks,
+          habits,
+          updated_at: new Date().toISOString(),
+        });
+
+      if (error) {
+        console.error("LIFE HQ saving error:", error);
+        setSyncStatus("Not synced — please refresh");
+      } else {
+        setSyncStatus("All changes saved 🎀");
+        localStorage.setItem("lifehq-tasks", JSON.stringify(tasks));
+        localStorage.setItem("lifehq-habits", JSON.stringify(habits));
+      }
+    }, 700);
+
+    return () => clearTimeout(timeout);
+  }, [tasks, habits, loaded, userId]);
 
   function addTask(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!newTask.trim()) return;
-    setTasks([...tasks, newTask.trim()]);
+    setTasks((current) => [...current, newTask.trim()]);
     setNewTask("");
   }
 
@@ -81,6 +186,10 @@ export default function DashboardContent() {
       </header>
 
       <div className="mx-auto max-w-6xl px-5 py-8">
+        <p className="mb-4 text-right text-xs text-[#bd8197]">
+          {syncStatus}
+        </p>
+
         <section className="rounded-3xl bg-gradient-to-r from-[#f8dce6] to-[#fffafd] p-8 shadow-sm">
           <p className="text-sm tracking-widest text-[#b77994]">
             YOUR NEXT CHAPTER STARTS HERE
@@ -212,7 +321,9 @@ export default function DashboardContent() {
           <h3 className="mt-3 font-serif text-2xl text-[#9d627b]">
             I am becoming the woman I prayed to be.
           </h3>
-          <p className="mt-3 text-sm">I deserve peace, progress, love, and abundance. ♡</p>
+          <p className="mt-3 text-sm">
+            I deserve peace, progress, love, and abundance. ♡
+          </p>
         </section>
 
         <footer className="py-8 text-center text-xs text-[#b49aa5]">
@@ -222,3 +333,4 @@ export default function DashboardContent() {
     </main>
   );
 }
+
