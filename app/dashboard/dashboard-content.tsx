@@ -124,9 +124,10 @@ try {
         console.error("LIFE HQ loading error:", error);
 
         if (!cancelled) {
-          const message =
-            error instanceof Error ? error.message : String(error);
-
+        const message =
+  error instanceof Error
+    ? error.message
+    : JSON.stringify(error) ?? String(error);
           setSyncStatus("Sync issue: " + message);
           setLoaded(true);
         }
