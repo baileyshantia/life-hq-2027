@@ -34,7 +34,9 @@ export default function DashboardContent() {
     let cancelled = false;
 
     async function loadData() {
-      const supabase =       try {
+    const supabase = createClient();
+
+try {
         const { data: userData, error: userError } =
           await supabase.auth.getUser();
 
@@ -130,9 +132,9 @@ export default function DashboardContent() {
         }
       }
       }
-        }
-      }
-    }
+        
+      
+    
 
     loadData();
 
