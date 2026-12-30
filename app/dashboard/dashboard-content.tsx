@@ -22,7 +22,13 @@ export default function DashboardContent() {
   ]);
   const [userId, setUserId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [syncStatus, setSyncStatus] = useState("Connecting...");
+  const [syncStatus, setSyncStatus] = useState("Connecting...");const [budget, setBudget] = useState({
+  paycheck: "1300",
+  emergencyFund: "0",
+  emergencyGoal: "500",
+  houseSavings: "0",
+  checkingCushion: "0",
+});
 
   useEffect(() => {
     let cancelled = false;
@@ -98,7 +104,17 @@ export default function DashboardContent() {
           if (saveError) throw saveError;
         }
 
-        if (!cancelled) {
+        if (!cancelled) { const { data: budgetRow, error: budgetError } = await supabase
+  .from("lifehq_budget")
+  .select("budget_data")
+  .eq("user_id", id)
+  .maybeSingle();
+
+if (budgetError) throw budgetError;
+
+if (budgetRow?.budget_data && !cancelled) {
+  setBudget((current) => ({ ...current, ...budgetRow.budget_data }));
+}
           setSyncStatus("Synced 🎀");
           setLoaded(true);
         }
@@ -147,7 +163,29 @@ export default function DashboardContent() {
 
     return () => clearTimeout(timeout);
   }, [tasks, habits, loaded, userId]);
+useEffect(() => {
+  if (!loaded || !userId) return;
 
+  const timeout = setTimeout(async () => {
+    const supabase = createClient();
+
+    const { error } = await supabase.from("lifehq_budget").upsert({
+      user_id: userId,
+      budget_data: budget,
+      updated_at: new Date().toISOString(),
+    });
+
+    if (error) {
+      console.error("Budget saving error:", error);
+      setSyncStatus("Budget not synced");
+    } else {
+      setSyncStatus("All changes saved 🎀");
+    }
+  }, 700);
+
+  return () => clearTimeout(timeout);
+}, [budget, loaded, userId]);
+l
   function addTask(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!newTask.trim()) return;
@@ -291,7 +329,70 @@ export default function DashboardContent() {
         </section>
 
         <section className="mt-8">
-          <h3 className="mb-4 font-serif text-2xl text-[#9d627b]">
+          <h3 className="mb-4 font-serif text-2xl text-[#9d627b]"><section className="mt-8 rounded-3xl border border-[#f1dce4] bg-white p-6 shadow-sm">
+  <p className="text-xs tracking-widest text-[#bd8197]">
+    MONEY MANAGEMENT 🎀
+  </p>
+  <h3 className="mt-2 font-serif text-2xl text-[#9d627b]">
+    Budget & Savings HQ
+  </h3>
+  <p className="mt-2 text-sm">
+    Building financial peace, one paycheck at a time.
+  </p>
+
+  <div className="mt-5 grid gap-4 sm:grid-cols-2">
+    {([
+      ["paycheck", "Biweekly Paycheck"],
+      ["emergencyFund", "Emergency Fund Saved"],
+      ["emergencyGoal", "Emergency Fund Goal"],
+      ["houseSavings", "House Savings"],
+      ["checkingCushion", "Checking Cushion"],
+    ] as const).map(([key, label]) => (
+      <label key={key} className="block text-sm">
+        <span className="mb-2 block text-[#9d627b]">{label}</span>
+        <div className="flex items-center rounded-xl border border-[#efd5df] bg-[#fffafb] px-3">
+          <span className="text-[#bd8197]">$</span>
+          <input
+            type="number"
+            min="0"
+            value={budget[key]}
+            onChange={(e) =>
+              setBudget((current) => ({
+                ...current,
+                [key]: e.target.value,
+              }))
+            }
+            className="w-full bg-transparent p-3 outline-none"
+          />
+        </div>
+      </label>
+    ))}
+  </div>
+
+  <div className="mt-5 rounded-2xl bg-[#fff3f6] p-4">
+    <p className="text-sm text-[#9d627b]">
+      Emergency Fund Progress
+    </p>
+    <p className="mt-2 font-serif text-xl">
+      ${Number(budget.emergencyFund).toLocaleString()} of $
+      {Number(budget.emergencyGoal).toLocaleString()}
+    </p>
+    <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#f3dce5]">
+      <div
+        className="h-full rounded-full bg-[#d99bb2]"
+        style={{
+          width: `${Math.min(
+            100,
+            Number(budget.emergencyGoal) > 0
+              ? (Number(budget.emergencyFund) /
+                  Number(budget.emergencyGoal)) * 100
+              : 0
+          )}%`,
+        }}
+      />
+    </div>
+  </div>
+</section>
             My Life, My Goals ♡
           </h3>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
