@@ -121,7 +121,7 @@ if (budgetRow?.budget_data && !cancelled) {
       } catch (error) {
         console.error("LIFE HQ loading error:", error);
         if (!cancelled) {
-          setSyncStatus("Sync issue — please refresh");
+          setSyncStatus`Sync issue: ${error instanceof Error ? error.message : String(error)}`
           setLoaded(true);
         }
       }
