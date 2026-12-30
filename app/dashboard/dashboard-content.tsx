@@ -349,7 +349,7 @@ useEffect(() => {
           </div>
         </section>
 
-        <section className="mt-8">
+        
                              <section className="mt-8 rounded-3xl border border-[#f1dce4] bg-white p-6 shadow-sm">
   <p className="text-xs tracking-widest text-[#bd8197]">
     MONEY MANAGEMENT 🎀
@@ -436,7 +436,7 @@ useEffect(() => {
               </div>
             ))}
           </div>
-        </section>
+      
 <section className="mt-8 rounded-3xl border border-[#f1dce4] bg-white p-6 shadow-sm">
   <h2 className="font-serif text-2xl text-[#9d627b]">
     My Bill Payment Tracker 🎀
