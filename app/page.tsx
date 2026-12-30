@@ -53,22 +53,23 @@ export default function Home() {
     }
   }
 
-  async function resetPassword() {
-    if (!email) {
-      setMessage("Enter your email address first.");
-      return;
-    }
-
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin,
-    });
-
-    setMessage(
-      error
-        ? error.message
-        : "Password reset instructions sent to your email! 💌"
-    );
+async function resetPassword() {
+  if (!email) {
+    setMessage("Enter your email address first.");
+    return;
   }
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/reset-password`,
+  });
+
+  setMessage(
+    error
+      ? error.message
+      : "Password reset instructions sent to your email! 💌"
+  );
+}
+
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-[#fff3f6] px-5 py-12">
