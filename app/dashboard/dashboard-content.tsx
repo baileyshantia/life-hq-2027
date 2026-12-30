@@ -29,7 +29,17 @@ export default function DashboardContent() {
   houseSavings: "0",
   checkingCushion: "0",
 });
-
+const [bills, setBills] = useState([
+  { name: "Car Note", amount: 576, paid: false },
+  { name: "Car Insurance", amount: 243, paid: false },
+  { name: "Phone", amount: 133, paid: false },
+  { name: "Storage", amount: 75, paid: false },
+  { name: "Daycare", amount: 313, paid: false },
+  { name: "Credit Card", amount: 25, paid: false },
+  { name: "Student Loans", amount: 240, paid: false },
+  { name: "Subscriptions", amount: 50, paid: false },
+  { name: "Gas", amount: 30, paid: false },
+]);
   useEffect(() => {
     let cancelled = false;
 
@@ -113,8 +123,12 @@ try {
         if (budgetError) throw budgetError;
 
         if (budgetRow?.budget_data && !cancelled) {
-          setBudget((current) => ({ ...current, ...budgetRow.budget_data }));
-        }
+  setBudget((current) => ({ ...current, ...budgetRow.budget_data }));
+
+  if (Array.isArray(budgetRow.budget_data.bills)) {
+    setBills(budgetRow.budget_data.bills);
+  }
+}
 
         if (!cancelled) {
           setSyncStatus("Synced 🎀");
@@ -181,7 +195,7 @@ useEffect(() => {
 
     const { error } = await supabase.from("lifehq_budget").upsert({
       user_id: userId,
-      budget_data: budget,
+     budget_data: { ...budget, bills },
       updated_at: new Date().toISOString(),
     });
 
@@ -194,7 +208,7 @@ useEffect(() => {
   }, 700);
 
   return () => clearTimeout(timeout);
-}, [budget, loaded, userId]);
+}, [budget, bills, loaded, userId]);
 
   function addTask(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
