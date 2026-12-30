@@ -54,8 +54,11 @@ export default function Home() {
     }
   }
 
+
 async function resetPassword() {
   const supabase = createClient();
+
+  if (!email) {
     setMessage("Enter your email address first.");
     return;
   }
