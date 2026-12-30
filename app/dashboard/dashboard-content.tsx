@@ -475,8 +475,10 @@ useEffect(() => {
     ))}
   </div>
 </section>
-        
+        </div>
       </main>
+  );
+}
   );
 }
 
