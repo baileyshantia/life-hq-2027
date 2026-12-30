@@ -209,7 +209,17 @@ useEffect(() => {
     router.replace("/");
     router.refresh();
   }
-
+const [bills, setBills] = useState([
+  { name: "Car Note", amount: 576, paid: false },
+  { name: "Car Insurance", amount: 243, paid: false },
+  { name: "Phone", amount: 133, paid: false },
+  { name: "Storage", amount: 75, paid: false },
+  { name: "Daycare", amount: 313, paid: false },
+  { name: "Credit Card", amount: 25, paid: false },
+  { name: "Student Loans", amount: 240, paid: false },
+  { name: "Subscriptions", amount: 50, paid: false },
+  { name: "Gas", amount: 30, paid: false },
+]);
   const completed = habits.filter(Boolean).length;
 
   return (
@@ -424,24 +434,46 @@ useEffect(() => {
             ))}
           </div>
         </section>
+<section className="mt-8 rounded-3xl border border-[#f1dce4] bg-white p-6 shadow-sm">
+  <h2 className="font-serif text-2xl text-[#9d627b]">
+    My Bill Payment Tracker 🎀
+  </h2>
 
-        <section className="mt-8 rounded-3xl bg-[#f8e4eb] p-7 text-center">
-          <p className="text-sm tracking-widest text-[#b77994]">
-            YOUR DAILY AFFIRMATION
-          </p>
-          <h3 className="mt-3 font-serif text-2xl text-[#9d627b]">
-            I am becoming the woman I prayed to be.
-          </h3>
-          <p className="mt-3 text-sm">
-            I deserve peace, progress, love, and abundance. ♡
-          </p>
-        </section>
+  <p className="mt-2 text-sm">
+    {bills.filter((bill) => bill.paid).length} of {bills.length} bills paid
+  </p>
 
-        <footer className="py-8 text-center text-xs text-[#b49aa5]">
-          Made with love. LIFE HQ © 2027 🎀
-        </footer>
-      </div>
-    </main>
+  <div className="mt-5 space-y-3">
+    {bills.map((bill, index) => (
+      <label
+        key={bill.name}
+        className="flex items-center justify-between rounded-xl bg-[#fff5f8] p-4"
+      >
+        <span className="flex items-center gap-3">
+          <input
+            type="checkbox"
+            checked={bill.paid}
+            onChange={() =>
+              setBills((current) =>
+                current.map((item, i) =>
+                  i === index ? { ...item, paid: !item.paid } : item
+                )
+              )
+            }
+            className="h-5 w-5 accent-[#d99bb2]"
+          />
+          <span className={bill.paid ? "line-through opacity-50" : ""}>
+            {bill.name}
+          </span>
+        </span>
+
+        <span>${bill.amount.toFixed(2)}</span>
+      </label>
+    ))}
+  </div>
+</section>
+        
+      </main>
   );
 }
 
