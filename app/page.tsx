@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 
 export default function Home() {
   const router = useRouter();
-  const supabase = createClient();
+  
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,6 +16,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    const supabase = createClient();
     e.preventDefault();
     setLoading(true);
     setMessage("");
@@ -54,7 +55,7 @@ export default function Home() {
   }
 
 async function resetPassword() {
-  if (!email) {
+  const supabase = createClient();
     setMessage("Enter your email address first.");
     return;
   }
