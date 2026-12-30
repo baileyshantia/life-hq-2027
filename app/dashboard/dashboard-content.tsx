@@ -223,17 +223,7 @@ useEffect(() => {
     router.replace("/");
     router.refresh();
   }
-const [bills, setBills] = useState([
-  { name: "Car Note", amount: 576, paid: false },
-  { name: "Car Insurance", amount: 243, paid: false },
-  { name: "Phone", amount: 133, paid: false },
-  { name: "Storage", amount: 75, paid: false },
-  { name: "Daycare", amount: 313, paid: false },
-  { name: "Credit Card", amount: 25, paid: false },
-  { name: "Student Loans", amount: 240, paid: false },
-  { name: "Subscriptions", amount: 50, paid: false },
-  { name: "Gas", amount: 30, paid: false },
-]);
+
   const completed = habits.filter(Boolean).length;
 
   return (
