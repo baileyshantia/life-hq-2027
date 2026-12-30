@@ -34,9 +34,7 @@ export default function DashboardContent() {
     let cancelled = false;
 
     async function loadData() {
-      const supabase = createClient();
-
-      try {
+      const supabase =       try {
         const { data: userData, error: userError } =
           await supabase.auth.getUser();
 
@@ -104,22 +102,25 @@ export default function DashboardContent() {
           if (saveError) throw saveError;
         }
 
-        if (!cancelled) { const { data: budgetRow, error: budgetError } = await supabase
-  .from("lifehq_budget")
-  .select("budget_data")
-  .eq("user_id", id)
-  .maybeSingle();
+        const { data: budgetRow, error: budgetError } = await supabase
+          .from("lifehq_budget")
+          .select("budget_data")
+          .eq("user_id", id)
+          .maybeSingle();
 
-if (budgetError) throw budgetError;
+        if (budgetError) throw budgetError;
 
-if (budgetRow?.budget_data && !cancelled) {
-  setBudget((current) => ({ ...current, ...budgetRow.budget_data }));
-}
+        if (budgetRow?.budget_data && !cancelled) {
+          setBudget((current) => ({ ...current, ...budgetRow.budget_data }));
+        }
+
+        if (!cancelled) {
           setSyncStatus("Synced 🎀");
           setLoaded(true);
         }
-          } catch (error) {
+      } catch (error) {
         console.error("LIFE HQ loading error:", error);
+
         if (!cancelled) {
           const message =
             error instanceof Error ? error.message : String(error);
@@ -127,6 +128,7 @@ if (budgetRow?.budget_data && !cancelled) {
           setSyncStatus("Sync issue: " + message);
           setLoaded(true);
         }
+      }
       }
         }
       }
