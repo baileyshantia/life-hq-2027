@@ -16,12 +16,13 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    const supabase = createClient();
     e.preventDefault();
     setLoading(true);
     setMessage("");
 
     try {
+      const supabase = createClient();
+
       if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
           email,
@@ -53,6 +54,7 @@ export default function Home() {
       setLoading(false);
     }
   }
+
 
 
 async function resetPassword() {
