@@ -192,7 +192,14 @@ useEffect(() => {
 
     const { error } = await supabase.from("lifehq_budget").upsert({
       user_id: userId,
-     budget_data: { ...budget, bills },
+   budget_data: {
+  ...budget,
+  bills: bills.map((bill) => ({
+    name: bill.name,
+    amount: bill.amount,
+    paid: bill.paid,
+  })),
+},
       updated_at: new Date().toISOString(),
     });
 
